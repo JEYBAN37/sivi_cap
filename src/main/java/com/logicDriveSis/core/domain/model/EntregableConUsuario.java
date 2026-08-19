@@ -1,0 +1,72 @@
+package com.logicDriveSis.core.domain.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+import static com.logicDriveSis.core.domain.helpers.HelperNomalizarFecha.convertTimeToList;
+import static com.logicDriveSis.core.domain.helpers.HelperNomalizarFecha.obtenerCadenaLimpia;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Getter
+public class EntregableConUsuario {
+    private Long id;
+    private Map<String, Object> datosDinamicosJson;
+    private String nombrePersona;
+    private String perfil;
+    private String celular;
+    private String cedula;
+    private String red;
+    private String status;
+
+    public static Map<String,Object>  mapToJson (EntregableConUsuario actividad){
+        Map<String, Object> json = Optional.ofNullable(actividad.getDatosDinamicosJson()).orElseGet(Map::of);
+
+        String fecha = obtenerCadenaLimpia(json, "fecha");
+        String horaInicio = Optional.ofNullable(obtenerCadenaLimpia(json, "hora_inicio")).orElse("00:00:00");
+        String horaFin = Optional.ofNullable(obtenerCadenaLimpia(json, "hora_fin")).orElse("00:00:00");
+
+        Map<String, Object> mapa = new HashMap<>();
+        putNullable(mapa, "id", actividad.getId());
+        putNullable(mapa, "title", json.get("titulo").toString().toUpperCase());
+
+        // Solo convertir horas si existe una fecha válida
+        if (fecha != null) {
+            putNullable(mapa, "start", convertTimeToList(fecha + "T" + horaInicio));
+            putNullable(mapa, "end", convertTimeToList(fecha + "T" + horaFin));
+        } else {
+            putNullable(mapa, "start", null);
+            putNullable(mapa, "end", null);
+        }
+
+        putNullable(mapa, "descripcion", json.get("observacion"));
+        putNullable(mapa, "ubicacion", json.get("ubicacion"));
+        putNullable(mapa, "celular", actividad.getCelular());
+        putNullable(mapa, "territorio", "Por definir");
+
+        // Construcción segura del submapa del responsable
+        Map<String, Object> responsable = new HashMap<>();
+        responsable.put("nombre", Optional.ofNullable(actividad.getNombrePersona()).orElse(""));
+        responsable.put("id", Optional.ofNullable(actividad.getCedula()).orElse(""));
+        putNullable(mapa, "responsable", responsable);
+
+        putNullable(mapa, "perfiles", actividad.getPerfil());
+        putNullable(mapa, "equipo", json.get("ebs"));
+        putNullable(mapa, "db", actividad.getRed());
+        putNullable(mapa, "estado", actividad.getStatus());
+
+        return mapa;
+    }
+
+
+    private static void putNullable(Map<String, Object> map, String key, Object value) {
+        map.put(key, value); // HashMap tolera llaves y valores nulos sin condiciones
+    }
+}
