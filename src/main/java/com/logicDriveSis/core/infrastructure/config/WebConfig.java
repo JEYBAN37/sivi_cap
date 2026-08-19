@@ -21,9 +21,8 @@ import java.util.List;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    // Si falla la lectura del YAML, tomará estas dos URLs por defecto y no romperá el arranque
-    @Value("${app.security.allowed-origins:http://localhost:3000,https://txrqh12s-3000.use2.devtunnels.ms,https://script.google.com}")
-    private List<String> allowedOrigins;
+    @Value("${spring.app.cors.allowed-origins}")
+    private String allowedOrigins;
 
     @Value("${spring.mvc.pathmatch.base-path}")
     private String apiBasePath;
@@ -63,7 +62,7 @@ public class WebConfig implements WebMvcConfigurer {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // Asigna la lista exacta de servidores que pusiste en el .yml
-        configuration.setAllowedOrigins(allowedOrigins);
+        configuration.setAllowedOrigins(List.of(allowedOrigins.split(",")));
 
         // Métodos HTTP permitidos para tu API de APS
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));

@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+# Archivo de variables locales (Nunca subir a Git)
+.env
+
