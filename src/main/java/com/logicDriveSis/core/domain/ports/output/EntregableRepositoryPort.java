@@ -2,6 +2,8 @@ package com.logicDriveSis.core.domain.ports.output;
 
 import com.logicDriveSis.core.domain.model.Entregable;
 import com.logicDriveSis.core.domain.model.EntregableConUsuario;
+import com.logicDriveSis.core.domain.model.EntregableXEventos;
+
 
 import java.util.List;
 import java.util.Optional;
@@ -13,4 +15,7 @@ public interface EntregableRepositoryPort {
     void eliminarPorClaveUnica(String tenantId, String cedula, String fecha, String horaInicio);
     List<EntregableConUsuario> obtenerActividadesCronograma(String tenantId, String fechaInicio, String fechaFin, String formularioId);
     Optional<EntregableConUsuario> obtenerActividadPorClaveUnica(Long id);
+    List<EntregableXEventos> obtenerActividadesXresponsable(String tenantId, String fechaInicio, String fechaFin, String usuarioId);
+
+
 }

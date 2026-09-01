@@ -14,11 +14,13 @@ import java.util.Map;
 public class Responsable {
     private String nombre;
     private String id;
+    private String perfil;
 
     public static Map<String,Object> toMap (Responsable json) {
         return Map.of(
                 "nombre", json.getNombre(),
-                "id", json.getId()
+                "id", json.getId(),
+                "perfil", json.getPerfil()
         );
     }
 }

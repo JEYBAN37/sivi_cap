@@ -2,9 +2,11 @@ package com.logicDriveSis.core.infrastructure.adapter.output.persistence;
 
 import com.logicDriveSis.core.domain.model.Entregable;
 import com.logicDriveSis.core.domain.model.EntregableConUsuario;
+import com.logicDriveSis.core.domain.model.EntregableXEventos;
 import com.logicDriveSis.core.domain.ports.output.EntregableRepositoryPort;
 import com.logicDriveSis.core.infrastructure.adapter.output.persistence.entity.EntregableConUsuarioEntity;
 import com.logicDriveSis.core.infrastructure.adapter.output.persistence.entity.EntregableEntity;
+import com.logicDriveSis.core.infrastructure.adapter.output.persistence.entity.EntregableXEventosEntity;
 import com.logicDriveSis.core.infrastructure.repository.EntregableSpringRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -55,5 +57,12 @@ public class EntregablePersistenceAdapter implements EntregableRepositoryPort {
     public Optional<EntregableConUsuario> obtenerActividadPorClaveUnica(Long id) {
         return repository.findByIdAndTenantIdActividad(id)
                 .map(EntregableConUsuarioEntity::toDomain);
+    }
+
+    @Override
+    public List<EntregableXEventos> obtenerActividadesXresponsable(String tenantId, String fechaInicio, String fechaFin, String userId) {
+        return repository.findActividadesXresponsable(tenantId, fechaInicio, fechaFin,userId).stream()
+                .map(EntregableXEventosEntity::toDomain)
+                .toList();
     }
 }

@@ -30,7 +30,31 @@ public class GetParametersDiaryStrategy implements IFormularioStrategy {
             List<Map<String,Object>> responsables = repository.encontrarResponsablesActivos(fecha).stream().map(Responsable::toMap).toList();
 
             Map<String, Object> responseBody = Map.of(
-                    "responsables", responsables
+                    "responsables", responsables,
+                    "equipos", new String[]{"56", "72", "41","51",
+                            "69","52","70","54","64","61","59","50","65","53","60","63","55","13","24","57"},
+                    "territorios", new String[]{"56", "72", "41","51",
+                            "69","52","70","54","64","61","59","50","65","53","60","63","55","13","24","57"},
+                    "actividades", new String[]{
+                            "Acercamiento con la comunidad",
+                            "Cartografía",
+                            "Reunión con lideres",
+                            "Atención intramural por medico",
+                            "Atención intramural por enfermería",
+                            "Atención intramural por psicología",
+                            "Atención Domiciliaria",
+                            "Concertación de planes de cuidado",
+                            "Jornada de Salud",
+                            "Sesión educativa e informativas",
+                            "Jornada administrativa",
+                            "Demanda inducida",
+                            "Seguimiento a pacientes crónicos",
+                            "Caracterizaciones",
+                            "Seguimiento Plan de Cuidado",
+                            "Inducciones y Reinducción",
+                            "Otra"
+                    },
+                    "lugares", new String[]{"Lugar 1", "Lugar 2", "Lugar 3"}
             );
 
 

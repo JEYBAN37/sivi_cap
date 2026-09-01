@@ -56,30 +56,16 @@ public class TurnosCoordinacionStrategy implements IFormularioStrategy {
 
 
                         case "CREAR":
-                        case "MODIFICAR":
-                        case "ACTUALIZAR":
-
-                            Optional<Entregable> actividadExistente = repository.buscarActividadSolapada(
+                            Optional<Entregable> actividadSolapadaCrear = repository.buscarActividadSolapada(
                                     tenantId, cedula, fecha, horaInicio, horaFin);
 
-                            if (actividadExistente.isPresent()) {
-                                Entregable conflicto = actividadExistente.get();
-                                Map<String, Object> datosConflicto = conflicto.getDatosDinamicosJson();
-
+                            if (actividadSolapadaCrear.isPresent()) {
                                 throw BusinessException.Type.CONFLICTO_HORARIO.build(
-                                        String.format(
-                                                "Conflicto de horario: La persona con cédula %s ya tiene asignada la actividad '%s' de %s a %s en la fecha %s.",
-                                                cedula,
-                                                datosConflicto.getOrDefault("titulo", "Turno previo"),
-                                                datosConflicto.get("hora_inicio"),
-                                                datosConflicto.get("hora_fin"),
-                                                fecha
-                                        )
-                                );
+                                        "Ya existe una actividad solapada para el usuario " + cedula + " en la fecha " + fecha);
                             }
 
-                            repository.guardar(Entregable.builder().
-                                    tenantId(entregable.getTenantId())
+                            repository.guardar(Entregable.builder()
+                                    .tenantId(entregable.getTenantId())
                                     .seccionCodigo(entregable.getSeccionCodigo())
                                     .formularioId(entregable.getFormularioId())
                                     .latSubmission(entregable.getLatSubmission())
@@ -87,9 +73,36 @@ public class TurnosCoordinacionStrategy implements IFormularioStrategy {
                                     .statusFluxo(entregable.getStatusFluxo())
                                     .fechaCreacion(entregable.getFechaCreacion())
                                     .datosDinamicosJson(evento)
-                                    .build()
-                            );
+                                    .build());
+                            break;
 
+                        case "MODIFICAR":
+                        case "ACTUALIZAR":
+                            // 1. Intentamos obtener el ID del entregable que viene en la petición,
+                            // o si viene nulo, buscamos la entidad existente en la BD.
+                            Long idExistente = evento.get("id") != null ? Long.valueOf(evento.get("id").toString()) : null;
+
+                            if (idExistente == null) {
+                                idExistente = repository.buscarActividadSolapada(tenantId, cedula, fecha, horaInicio, horaFin)
+                                        .map(Entregable::getId)
+                                        .orElseThrow(() -> BusinessException.Type.ERROR_BASE.build(
+                                                "No se encontró la actividad para actualizar."));
+                            }
+
+                            // 2. Construimos el objeto asignando explícitamente el ID recuperado
+                            Entregable sendEntregable = Entregable.builder()
+                                    .id(idExistente) // <--- AL PASAR EL ID, JPA EJECUTARÁ UN 'UPDATE'
+                                    .tenantId(entregable.getTenantId())
+                                    .seccionCodigo(entregable.getSeccionCodigo())
+                                    .formularioId(entregable.getFormularioId())
+                                    .latSubmission(entregable.getLatSubmission())
+                                    .lonSubmission(entregable.getLonSubmission())
+                                    .statusFluxo(entregable.getStatusFluxo())
+                                    .fechaCreacion(entregable.getFechaCreacion())
+                                    .datosDinamicosJson(evento)
+                                    .build();
+
+                            repository.guardar(sendEntregable);
                             break;
 
                         default:

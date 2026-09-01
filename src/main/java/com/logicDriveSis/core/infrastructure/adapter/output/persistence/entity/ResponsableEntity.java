@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 public class ResponsableEntity {
     private Long id;
     private String nombre;
+    private String perfil;
 
     public static Responsable toDomain(ResponsableEntity entity) {
         if (entity == null) {
@@ -21,6 +22,7 @@ public class ResponsableEntity {
         return Responsable.builder()
                 .id(String.valueOf(entity.getId()))
                 .nombre(entity.getNombre())
+                .perfil(entity.getPerfil())
                 .build();
     }
 }

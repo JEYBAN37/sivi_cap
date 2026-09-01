@@ -12,10 +12,12 @@ public interface UsuarioSpringRepository extends JpaRepository<UsuarioEntity, Lo
 
     @Query(value = "SELECT DISTINCT " +
             "  u.id AS id, " +
-            "  u.nombre AS nombre " +
+            "  u.nombre AS nombre, " +
+            "  u.perfil " +
             "FROM usuarios u " +
             "LEFT JOIN entregables e ON TRIM(e.datos_dinamicos_json->>'cedula') = TRIM(u.cedula) " +
-            "WHERE (:fechaActvidad IS NULL OR :fechaActvidad = '' OR e.datos_dinamicos_json->>'fecha' = :fechaActvidad)",
+            "WHERE (:fechaActvidad IS NULL OR :fechaActvidad = '' OR e.datos_dinamicos_json->>'fecha' >= :fechaActvidad)" +
+            "AND u.cuenta_bloqueada = false " ,
             nativeQuery = true)
     List<ResponsableEntity> findWithActiviesInDate(@Param("fechaActvidad") String fechaActvidad);
 }

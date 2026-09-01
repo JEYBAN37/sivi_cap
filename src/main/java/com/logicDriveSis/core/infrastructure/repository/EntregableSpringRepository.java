@@ -2,6 +2,7 @@ package com.logicDriveSis.core.infrastructure.repository;
 
 import com.logicDriveSis.core.infrastructure.adapter.output.persistence.entity.EntregableConUsuarioEntity;
 import com.logicDriveSis.core.infrastructure.adapter.output.persistence.entity.EntregableEntity;
+import com.logicDriveSis.core.infrastructure.adapter.output.persistence.entity.EntregableXEventosEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -54,6 +55,7 @@ public interface EntregableSpringRepository
             "  u.telefono AS telefono, " +
             "  u.cedula AS cedula, " +
             "  u.red AS red, " +
+            "  u.id AS userId, " +
             "  e.status_fluxo AS statusFluxo " +
             "FROM entregables e " +
             "LEFT JOIN usuarios u ON TRIM(e.datos_dinamicos_json->>'cedula') = TRIM(u.cedula) " +
@@ -77,10 +79,44 @@ public interface EntregableSpringRepository
             "  u.telefono AS telefono, " +
             "  u.cedula AS cedula, " +
             "  u.red AS red, " +
+            "  u.id AS userId, " +
             "  e.status_fluxo AS statusFluxo " +
             "FROM entregables e " +
             "LEFT JOIN usuarios u ON TRIM(e.datos_dinamicos_json->>'cedula') = TRIM(u.cedula) " +
             "WHERE e.id = :actividadId",
             nativeQuery = true)
     Optional<EntregableConUsuarioEntity> findByIdAndTenantIdActividad(@Param("actividadId") Long actividadId);
+
+    @Query(value = "SELECT " +
+            "  u.id::text AS userId, " +
+            "  u.nombre AS nombre, " +
+            "  u.perfil AS perfil, " +
+            "  u.telefono AS telefono, " +
+            "  u.cedula AS cedula, " +
+            "  u.red AS red, " +
+            "  u.ebs AS ebs, " +
+            "  COALESCE( " +
+            "    json_agg( " +
+            "      json_build_object( " +
+            "        'id', e.id, " +
+            "        'datosDinamicosJson', e.datos_dinamicos_json, " +
+            "        'statusFluxo', e.status_fluxo " +
+            "      ) " +
+            "    ) FILTER (WHERE e.id IS NOT NULL), '[]'::json " +
+            "  )::text AS eventosJson " +
+            "FROM usuarios u " +
+            "LEFT JOIN entregables e " +
+            "  ON TRIM(e.datos_dinamicos_json->>'cedula') = TRIM(u.cedula) " +
+            "  AND e.tenant_id = :formularioId " +
+            "  AND (CAST(:fechaInicio AS text) IS NULL OR e.datos_dinamicos_json->>'fecha' >= :fechaInicio) " +
+            "  AND (CAST(:fechaFin AS text) IS NULL OR e.datos_dinamicos_json->>'fecha' <= :fechaFin) " +
+            "WHERE TRIM(u.id::text) = TRIM(:userId) " +
+            "GROUP BY u.id, u.nombre, u.perfil, u.telefono, u.cedula, u.red",
+            nativeQuery = true)
+    List<EntregableXEventosEntity> findActividadesXresponsable (
+                                                @Param("formularioId") String formularioId,
+                                                @Param("fechaInicio") String fechaInicio,
+                                                @Param("fechaFin") String fechaFin,
+                                                @Param("userId") String userId
+    );
 }
