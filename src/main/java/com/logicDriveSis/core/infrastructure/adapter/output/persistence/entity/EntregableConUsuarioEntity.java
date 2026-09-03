@@ -24,6 +24,7 @@ public class EntregableConUsuarioEntity {
     private String cedula;
     private String red;
     private Long userId;
+    private String ebs;
     private String statusFluxo;
 
     public static EntregableConUsuario toDomain(EntregableConUsuarioEntity entity) {
@@ -46,6 +47,7 @@ public class EntregableConUsuarioEntity {
                 .cedula(entity.getCedula())
                 .red(entity.getRed())
                 .userId(entity.getUserId())
+                .ebs(entity.getEbs())
                 .status(entity.getStatusFluxo())
                 .build();
     }

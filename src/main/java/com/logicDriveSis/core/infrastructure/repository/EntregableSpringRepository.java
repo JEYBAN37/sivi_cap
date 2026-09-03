@@ -56,6 +56,7 @@ public interface EntregableSpringRepository
             "  u.cedula AS cedula, " +
             "  u.red AS red, " +
             "  u.id AS userId, " +
+            "  u.ebs AS ebs, " +
             "  e.status_fluxo AS statusFluxo " +
             "FROM entregables e " +
             "LEFT JOIN usuarios u ON TRIM(e.datos_dinamicos_json->>'cedula') = TRIM(u.cedula) " +

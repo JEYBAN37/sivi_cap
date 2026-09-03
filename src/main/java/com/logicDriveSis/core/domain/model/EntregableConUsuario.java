@@ -25,6 +25,7 @@ public class EntregableConUsuario {
     private String cedula;
     private String red;
     private Long userId;
+    private String ebs;
     private String status;
 
     public static Map<String,Object>  mapToJson (EntregableConUsuario actividad){
@@ -51,7 +52,7 @@ public class EntregableConUsuario {
         putNullable(mapa, "descripcion", json.get("descripcion"));
         putNullable(mapa, "ubicacion", json.get("ubicacion"));
         putNullable(mapa, "celular", actividad.getCelular());
-        putNullable(mapa, "territorio", "Por definir");
+        putNullable(mapa, "territorio", actividad.getEbs());
 
         // Construcción segura del submapa del responsable
         Map<String, Object> responsable = new HashMap<>();
@@ -60,7 +61,7 @@ public class EntregableConUsuario {
         putNullable(mapa, "responsable", responsable);
 
         putNullable(mapa, "perfiles", actividad.getPerfil());
-        putNullable(mapa, "equipo", json.get("ebs"));
+        putNullable(mapa, "equipo", actividad.getEbs());
         putNullable(mapa, "db", actividad.getRed());
         putNullable(mapa, "estado", actividad.getStatus());
 
