@@ -57,7 +57,8 @@ public interface EntregableSpringRepository
             "  u.red AS red, " +
             "  u.id AS userId, " +
             "  u.ebs AS ebs, " +
-            "  e.status_fluxo AS statusFluxo " +
+            "  e.status_fluxo AS statusFluxo, " +
+            "  '' AS archivos " +
             "FROM entregables e " +
             "LEFT JOIN usuarios u ON TRIM(e.datos_dinamicos_json->>'cedula') = TRIM(u.cedula) " +
             "WHERE e.tenant_id = :tenantId " +
@@ -82,7 +83,13 @@ public interface EntregableSpringRepository
             "  u.red AS red, " +
             "  u.id AS userId, " +
             "  u.ebs AS ebs, " +
-            "  e.status_fluxo AS statusFluxo " +
+            "  e.status_fluxo AS statusFluxo, " +
+            "  (SELECT COALESCE(jsonb_agg(jsonb_build_object( " +
+            "        'url', a.url, " +
+            "        'fechaCaptura', a.fecha_creacion, " +
+            "        'coordenadas', a.coordenadas " +
+            "      )), '[]'::jsonb)::text " +
+            "   FROM archivos a WHERE a.entregable_id = e.id) AS archivos " +
             "FROM entregables e " +
             "LEFT JOIN usuarios u ON TRIM(e.datos_dinamicos_json->>'cedula') = TRIM(u.cedula) " +
             "WHERE e.id = :actividadId",

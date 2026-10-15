@@ -18,7 +18,7 @@ import static com.logicDriveSis.core.domain.helpers.HelperTaducirJson.toObjects;
 
 @AllArgsConstructor
 @Service
-public class TurnosCoordinacionStrategy implements IFormularioStrategy {
+public class SyncTurnosCoordinacionStrategy implements IFormularioStrategy {
     private final EntregableRepositoryPort repository;
 
     @Override

@@ -2,9 +2,7 @@ package com.logicDriveSis.core.infrastructure.adapter.output.persistence.entity;
 
 import com.logicDriveSis.core.domain.model.Entregable;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -14,6 +12,8 @@ import java.util.Map;
 @Entity
 @Table(name = "entregables")
 @Builder
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor  // <--- ¡ESTA TE FALTA!
 public class EntregableEntity {
@@ -35,6 +35,7 @@ public class EntregableEntity {
 
     private String statusFluxo;
     private LocalDateTime fechaCreacion;
+
 
 
     public static EntregableEntity fromDomain(Entregable entregable) {

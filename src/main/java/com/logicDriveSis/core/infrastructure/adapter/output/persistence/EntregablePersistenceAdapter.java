@@ -1,5 +1,6 @@
 package com.logicDriveSis.core.infrastructure.adapter.output.persistence;
 
+import com.logicDriveSis.core.domain.exception.BusinessException;
 import com.logicDriveSis.core.domain.model.Entregable;
 import com.logicDriveSis.core.domain.model.EntregableConUsuario;
 import com.logicDriveSis.core.domain.model.EntregableXEventos;
@@ -61,8 +62,22 @@ public class EntregablePersistenceAdapter implements EntregableRepositoryPort {
 
     @Override
     public List<EntregableXEventos> obtenerActividadesXresponsable(String tenantId, String fechaInicio, String fechaFin, String userId) {
-        return repository.findActividadesXresponsable(tenantId, fechaInicio, fechaFin,userId).stream()
+        return repository.findActividadesXresponsable(tenantId, fechaInicio, fechaFin, userId).stream()
                 .map(EntregableXEventosEntity::toDomain)
                 .toList();
     }
+
+    @Override
+    @Transactional
+    public void actualizarEstadoActividad(String id, String tenantId, String statusFluxo) {
+        Optional<EntregableEntity> optionalEntity = repository.findByIdAndTenantId(Long.parseLong(id), tenantId);
+        if (optionalEntity.isPresent()) {
+            EntregableEntity entity = optionalEntity.get();
+            entity.setStatusFluxo(statusFluxo);
+            repository.save(entity);
+        } else {
+            throw BusinessException.Type.ERROR_BASE.build("No se encontró la actividad con id: " + id + " y tenantId: " + tenantId);
+        }
+    }
+
 }

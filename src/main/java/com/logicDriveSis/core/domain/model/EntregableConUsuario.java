@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -27,6 +28,7 @@ public class EntregableConUsuario {
     private Long userId;
     private String ebs;
     private String status;
+    private List<Archivo> archivos;
 
     public static Map<String,Object>  mapToJson (EntregableConUsuario actividad){
         Map<String, Object> json = Optional.ofNullable(actividad.getDatosDinamicosJson()).orElseGet(Map::of);
@@ -64,6 +66,19 @@ public class EntregableConUsuario {
         putNullable(mapa, "equipo", actividad.getEbs());
         putNullable(mapa, "db", actividad.getRed());
         putNullable(mapa, "estado", actividad.getStatus());
+        List<Map<String,Object>> archivoList = new java.util.ArrayList<>(List.of());
+        if (actividad.getArchivos() != null) {
+            for (Archivo archivo : actividad.getArchivos()) {
+                archivoList.add(
+                        Map.of(
+                                "url", archivo.getUrl(),
+                                "timeSregistered", archivo.getFechaCaptura(),
+                                "location", archivo.getCoordenadas()
+                        )
+                );
+            }
+        }
+        putNullable(mapa, "anexos", archivoList);
 
         return mapa;
     }

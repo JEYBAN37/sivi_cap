@@ -3,6 +3,7 @@ package com.logicDriveSis.core.domain.ports.output;
 import com.logicDriveSis.core.domain.model.Entregable;
 import com.logicDriveSis.core.domain.model.EntregableConUsuario;
 import com.logicDriveSis.core.domain.model.EntregableXEventos;
+import org.springframework.transaction.annotation.Transactional;
 
 
 import java.util.List;
@@ -16,6 +17,5 @@ public interface EntregableRepositoryPort {
     List<EntregableConUsuario> obtenerActividadesCronograma(String tenantId, String fechaInicio, String fechaFin, String formularioId);
     Optional<EntregableConUsuario> obtenerActividadPorClaveUnica(Long id);
     List<EntregableXEventos> obtenerActividadesXresponsable(String tenantId, String fechaInicio, String fechaFin, String usuarioId);
-
-
+    void actualizarEstadoActividad(String id, String tenantId, String statusFluxo);
 }
